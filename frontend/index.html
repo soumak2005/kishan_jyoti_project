@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kishan Jyoti — Prototype (AI Farmer Assistant)</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--muted:#94a3b8;--accent:#10b981;--glass: rgba(255,255,255,0.04)}
+    html,body{height:100%;margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;color:#e6eef8;
+      background: linear-gradient(rgba(7,16,41,0.7), rgba(7,32,51,0.7)), url("bg.jpg") no-repeat center center fixed;
+      background-size: cover;
+    }
+    .app{max-width:1100px;margin:24px auto;padding:20px;display:grid;grid-template-columns:360px 1fr;gap:20px}
+    header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#06b6d4);display:flex;align-items:center;justify-content:center;color:#022; font-weight:700}
+    h1{font-size:18px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+    .panel{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    .panel h2{margin:0 0 10px 0;font-size:16px}
+    .features{display:grid;gap:10px}
+    .feature{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00)); cursor: pointer; transition: background 0.2s;}
+    .feature:hover{background:rgba(255,255,255,0.03);}
+    .ficon{width:36px;height:36px;border-radius:8px;background:var(--glass);display:flex;align-items:center;justify-content:center}
+    .small{font-size:13px;color:var(--muted)}
+    .grid-right{display:grid;grid-template-rows:auto 1fr;gap:16px}
+    .cards{display:flex;gap:12px}
+    .card{flex:1;padding:12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01))}
+    .card h3{margin:0 0 8px 0;font-size:14px}
+    .value{font-size:20px;font-weight:700}
+    .muted{color:var(--muted);font-size:13px}
+    .chat-wrap{display:flex;flex-direction:column;height:520px;border-radius:12px;overflow:hidden}
+    .messages{flex:1;padding:14px;display:flex;flex-direction:column;gap:12px;overflow:auto;background:linear-gradient(180deg, rgba(255,255,255,0.006), transparent)}
+    .msg{max-width:78%;padding:10px 12px;border-radius:12px}
+    .user{align-self:flex-end;background:linear-gradient(180deg,#052d32,#06403a);color:#e6fff8;border-bottom-right-radius:4px}
+    .bot{align-self:flex-start;background:rgba(255,255,255,0.03);color:#e6eef8;border-bottom-left-radius:4px}
+    .meta{font-size:11px;color:var(--muted);margin-top:6px}
+    .input-row{display:flex;gap:8px;padding:12px;background:rgba(0,0,0,0.12);align-items:center}
+    .input-row input[type=text]{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:inherit}
+    .btn{padding:10px 12px;border-radius:10px;border:0;background:var(--accent);color:#04201b;font-weight:700;cursor:pointer}
+    .icon-btn{background:transparent;border:1px solid rgba(255,255,255,0.03);padding:8px;border-radius:10px;color:var(--muted);cursor:pointer}
+    .account-container{position:relative;}
+    .account-icon{width:40px;height:40px;border-radius:50%;background-color:#4A5568;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:18px;cursor:pointer;border:2px solid #718096;}
+    .dropdown-content{display:none;position:absolute;right:0;top:55px;background-color:#0b1220;min-width:160px;box-shadow:0 8px 16px rgba(0,0,0,0.4);border-radius:8px;z-index:1;border:1px solid #4A5568;}
+    .dropdown-content a{color:#CBD5E0;padding:12px 16px;text-decoration:none;display:block;font-size:14px;}
+    .dropdown-content a:hover{background-color:#1A202C;}
+    .dropdown-divider{height:1px;margin:5px 0;background-color:#4A5568;}
+    .show{display:block;}
+    @media(max-width:900px){.app{grid-template-columns:1fr;}.panel{order:2}.grid-right{order:1}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">KJ</div>
+        <div>
+          <h1 id="app-title">Kishan Jyoti — Farmer AI Assistant</h1>
+          <p class="lead" id="app-lead">Prototype: voice & text assistant • local language support • market & weather cards</p>
+        </div>
+      </div>
+      <div class="account-container">
+        <div id="accountIcon" class="account-icon">
+          <span>S</span>
+        </div>
+        <div id="accountDropdown" class="dropdown-content">
+          <a href="#">My Profile</a>
+          <a href="#">Settings</a>
+          <div class="dropdown-divider"></div>
+          <a href="#" id="logoutBtn">Logout</a>
+        </div>
+      </div>
+    </header>
+
+    <aside class="panel">
+      <h2 id="features-title">Core features</h2>
+      <div class="features">
+        <div class="feature" id="voice-feature"><div class="ficon">🎙️</div><div><strong id="feature-voice-title">Voice & Text</strong><div class="small" id="feature-voice-desc">Speak in local language or type your query</div></div></div>
+        <div class="feature" id="crop-advice-feature"><div class="ficon">🌾</div><div><strong id="feature-crop-title">Crop Advice</strong><div class="small" id="feature-crop-desc">Crop-specific guidance & fertiliser tips</div></div></div>
+        <div class="feature" id="weather-feature"><div class="ficon">☔</div><div><strong id="feature-weather-title">Weather</strong><div class="small" id="feature-weather-desc">Real-time & short-term forecasts</div></div></div>
+        <div class="feature" id="market-feature"><div class="ficon">📈</div><div><strong id="feature-market-title">Market Prices</strong><div class="small" id="feature-market-desc">Local mandi price updates</div></div></div>
+        <div class="feature" id="expert-validation-feature"><div class="ficon">🧑‍🌾</div><div><strong id="feature-expert-title">Expert Validation</strong><div class="small" id="feature-expert-desc">Option to consult verified agronomists</div></div></div>
+      </div>
+      <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)">
+      <h2 id="settings-title">Quick settings</h2>
+      <label class="small" id="lang-label">Language</label>
+      <select id="lang" style="width:100%;padding:8px;border-radius:8px;margin-top:6px;background:white;color:black;border:1px solid black">
+        <option value="en" selected>English (en)</option>
+        <option value="hi">Hindi (hi)</option>
+        <option value="bn">Bengali (bn)</option>
+        <option value="mr">Marathi (mr)</option>
+        <option value="te">Telugu (te)</option>
+      </select>
+    </aside>
+
+    <main class="grid-right">
+      <div class="cards">
+        <div class="card" id="weather-card">
+          <h3 id="weather-card-title">Weather</h3>
+          <div class="muted"><span id="loc-label">Location:</span> <span id="loc">Unknown</span></div>
+          <div class="value" id="temp">-- °C</div>
+          <div class="small" id="weather-desc-label">--</div>
+          <div style="margin-top:8px"><button class="icon-btn" id="refresh-weather">Refresh</button>
+          <button class="icon-btn" id="use-geo">Use my location</button></div>
+        </div>
+        <div class="card" id="market-card">
+          <h3 id="market-card-title">Market price</h3>
+          <select id="cropSelect" style="width: 100%; padding: 8px; border-radius: 8px; margin-bottom: 12px; background: white; color: black; border: 1px solid rgba(255,255,255,0.04);">
+            <option value="wheat">Wheat</option><option value="rice">Rice</option><option value="maize">Maize</option><option value="tomato">Tomato</option><option value="potato">Potato</option>
+          </select>
+          <div class="muted"><span id="commodity-label">Commodity:</span> <strong id="commodity" style="color: rgb(246, 245, 245);">Wheat</strong></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+            <div>
+              <div class="value" id="price">--</div>
+              <div class="small"><span id="mandi-label">Mandi:</span> <span id="mandi">--</span></div>
+            </div>
+            <div style="text-align:right">
+              <img id="cropImage" src="images/wheat.jpg" alt="Wheat" style="width:40px; height:40px; border-radius:5px; vertical-align: middle; margin-right: 10px;">
+              <button class="btn" id="refresh-price">Refresh</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel chat-wrap" id="chat-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px dashed rgba(255,255,255,0.02)">
+          <div><strong id="chat-title">Ask Kishan Jyoti</strong><div class="small" id="chat-subtitle">Type or use the mic — try: "wheat fertilizer" or "pest on tomato"</div></div>
+        </div>
+        <div class="messages"></div>
+        <div class="input-row">
+            <button id="mic" class="icon-btn" title="Start voice input">🎤</button>
+            <input type="text" id="chat-input" placeholder="Type your message..." />
+            <button class="btn" id="send-btn">Send</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // --- Security Check ---
+    if (!localStorage.getItem('authToken')) {
+        alert("You must be logged in. Redirecting...");
+        window.location.href = 'login.html';
+        return;
+    }
+
+    const dictionary = {
+      en: { appTitle: "Kishan Jyoti — Farmer AI Assistant", appLead: "Prototype: voice & text assistant • local language support • market & weather cards", featuresTitle: "Core features", voiceTitle: "Voice & Text", voiceDesc: "Speak in local language or type your query", cropTitle: "Crop Advice", cropDesc: "Crop-specific guidance & fertiliser tips", weatherTitle: "Weather", weatherDesc: "Real-time & short-term forecasts", marketTitle: "Market Prices", marketDesc: "Local mandi price updates", expertTitle: "Expert Validation", expertDesc: "Option to consult verified agronomists", settingsTitle: "Quick settings", langLabel: "Language", weatherCardTitle: "Weather", locLabel: "Location:", refreshBtn: "Refresh", useGeoBtn: "Use my location", marketCardTitle: "Market price", commodityLabel: "Commodity:", mandiLabel: "Mandi:", chatTitle: "Ask Kishan Jyoti", chatSubtitle: 'Type or use the mic — try: "wheat fertilizer" or "pest on tomato"', chatPlaceholder: "Type your message...", sendBtn: "Send" },
+      hi: { appTitle: "किसान ज्योति - किसान एआई सहायक", appLead: "प्रोटोटाइप: आवाज और टेक्स्ट सहायक • स्थानीय भाषा समर्थन • बाजार और मौसम कार्ड", featuresTitle: "मुख्य विशेषताएँ", voiceTitle: "आवाज़ और टेक्स्ट", voiceDesc: "स्थानीय भाषा में बोलें या अपना प्रश्न टाइप करें", cropTitle: "फसल सलाह", cropDesc: "फसल-विशिष्ट मार्गदर्शन और उर्वरक युक्तियाँ", weatherTitle: "मौसम", weatherDesc: "वास्तविक समय और अल्पकालिक पूर्वानुमान", marketTitle: "बाजार मूल्य", marketDesc: "स्थानीय मंडी मूल्य अपडेट", expertTitle: "विशेषज्ञ सत्यापन", expertDesc: "सत्यापित कृषि वैज्ञानिकों से परामर्श करने का विकल्प", settingsTitle: "त्वरित सेटिंग्स", langLabel: "भाषा", weatherCardTitle: "मौसम", locLabel: "स्थान:", refreshBtn: "रिफ्रेश", useGeoBtn: "मेरा स्थान उपयोग करें", marketCardTitle: "बाजार मूल्य", commodityLabel: "वस्तु:", mandiLabel: "मंडी:", chatTitle: "किसान ज्योति से पूछें", chatSubtitle: 'टाइप करें या माइक का उपयोग करें - प्रयास करें: "गेहूं उर्वरक" या "टमाटर पर कीट"', chatPlaceholder: "अपना संदेश टाइप करें...", sendBtn: "भेजें" },
+      bn: { appTitle: "কিষাণ জ্যোতি - কৃষক এআই সহকারী", appLead: "প্রোটোটাইপ: ভয়েস এবং টেক্সট সহকারী • স্থানীয় ভাষা সমর্থন • বাজার এবং আবহাওয়ার কার্ড", featuresTitle: "মূল বৈশিষ্ট্য", voiceTitle: "ভয়েস এবং টেক্সট", voiceDesc: "স্থানীয় ভাষায় কথা বলুন বা আপনার প্রশ্ন টাইপ করুন", cropTitle: "শস্য পরামর্শ", cropDesc: "শস্য-নির্দিষ্ট নির্দেশিকা এবং সার টিপস", weatherTitle: "আবহাওয়া", weatherDesc: "เรียล-ไทม์ এবং স্বল্প-মেয়াদী পূর্বাভাস", marketTitle: "বাজারের দাম", marketDesc: "স্থানীয় मंडी মূল্য আপডেট", expertTitle: "বিশেষজ্ঞ যাচাইকরণ", expertDesc: "যাচাইকৃত কৃষিবিদদের সাথে পরামর্শ করার বিকল্প", settingsTitle: "দ্রুত সেটিংস", langLabel: "ভাষা", weatherCardTitle: "আবহাওয়া", locLabel: "অবস্থান:", refreshBtn: "রিফ্রেশ", useGeoBtn: "আমার অবস্থান ব্যবহার করুন", marketCardTitle: "বাজারের দাম", commodityLabel: "পণ্য:", mandiLabel: "মंडी:", chatTitle: "কিষাণ জ্যোতিকে জিজ্ঞাসা করুন", chatSubtitle: 'টাইপ করুন বা মাইক ব্যবহার করুন — চেষ্টা করুন: "গমের সার" বা "টماটোতে পোকা"', chatPlaceholder: "আপনার বার্তা টাইপ করুন...", sendBtn: "প্রেরণ" },
+      mr: { appTitle: "किसान ज्योती — शेतकरी एआय सहाय्यक", appLead: "प्रोटोटाइप: व्हॉइस आणि टेक्स्ट असिस्टंट • स्थानिक भाषा समर्थन • बाजार आणि हवामान कार्ड", featuresTitle: "मुख्य वैशिष्ट्ये", voiceTitle: "व्हॉइस आणि टेक्स्ट", voiceDesc: "स्थानिक भाषेत बोला किंवा तुमचा प्रश्न टाइप करा", cropTitle: "पीक सल्ला", cropDesc: "पीक-विशिष्ट मार्गदर्शन आणि खत टिप्स", weatherTitle: "हवामान", weatherDesc: "रिअल-टाइम आणि अल्प-मुदतीचे अंदाज", marketTitle: "बाजार भाव", marketDesc: "स्थानिक मंडी भाव अद्यतने", expertTitle: "तज्ञ प्रमाणीकरण", expertDesc: "प्रमाणित कृषी तज्ञांचा सल्ला घेण्याचा पर्याय", settingsTitle: "जलद सेटिंग्ज", langLabel: "भाषा", weatherCardTitle: "हवामान", locLabel: "स्थान:", refreshBtn: "रिफ्रेश", useGeoBtn: "माझे स्थान वापरा", marketCardTitle: "बाजार भाव", commodityLabel: "वस्तू:", mandiLabel: "मंडी:", chatTitle: "किसान ज्योतीला विचारा", chatSubtitle: 'टाइप करा किंवा माइक वापरा — प्रयत्न करा: "गव्हाचे खत" किंवा "टोमॅटोवरील कीड"', chatPlaceholder: "तुमचा संदेश टाइप करा...", sendBtn: "पाठवा" },
+      te: { appTitle: "కిషన్ జ్యోతి — రైతు AI సహాయకుడు", appLead: "ప్రోటోటైప్: వాయిస్ & టెక్స్ట్ అసిస్టెంట్ • స్థానిక భాషా మద్దతు • మార్కెట్ & వాతావరణ కార్డులు", featuresTitle: "ప్రధాన ఫీచర్లు", voiceTitle: "వాయిస్ & టెక్స్ట్", voiceDesc: "స్థానిక భాషలో మాట్లాడండి లేదా మీ ప్రశ్నను టైప్ చేయండి", cropTitle: "పంట సలహా", cropDesc: "పంట-నిర్దిష్ట మార్గదర్శకత్వం & ఎరువుల చిట్కాలు", weatherTitle: "వాతావరణం", weatherDesc: "నిజ-సమయం & స్వల్పకాలిక సూచనలు", marketTitle: "మార్కెట్ ధరలు", marketDesc: "స్థానిక మండి ధరల నవీకరణలు", expertTitle: "నిపుణుల ధ్రువీకరణ", expertDesc: "ధృవీకరించబడిన వ్యవసాయ శాస్త్రవేత్తలను సంప్రదించే ఎంపిక", settingsTitle: "త్వరిత సెట్టింగ్‌లు", langLabel: "భాష", weatherCardTitle: "వాతావరణం", locLabel: "స్థానం:", refreshBtn: "రిఫ్రెష్", useGeoBtn: "నా స్థానాన్ని ఉపయోగించండి", marketCardTitle: "మార్కెట్ ధర", commodityLabel: "వస్తువు:", mandiLabel: "మండి:", chatTitle: "కిషన్ జ్యోతిని అడగండి", chatSubtitle: 'టైప్ చేయండి లేదా మైక్ ఉపయోగించండి — ప్రయత్నించండి: "గోధుమ ఎరువు" లేదా "టమోటాపై పురుగు"', chatPlaceholder: "మీ సందేశాన్ని టైప్ చేయండి...", sendBtn: "పంపండి" }
+    };
+
+    const langSelect = document.getElementById('lang');
+    const applyLanguage = (langCode) => {
+        const t = dictionary[langCode] || dictionary.en;
+        Object.keys(t).forEach(key => {
+            const element = document.getElementById(key.replace(/([A-Z])/g, '-$1').toLowerCase());
+            if (element) {
+                if (element.tagName === 'INPUT') element.placeholder = t[key];
+                else element.textContent = t[key];
+            }
+        });
+    };
+    langSelect.addEventListener('change', (event) => applyLanguage(event.target.value));
+
+    const API_BASE_URL = 'http://localhost:3001';
+    const locElement = document.getElementById('loc');
+    const tempElement = document.getElementById('temp');
+    const weatherDescElement = document.getElementById('weather-desc-label');
+    const useGeoBtn = document.getElementById('use-geo');
+    const priceElement = document.getElementById('price');
+    const mandiElement = document.getElementById('mandi');
+    const commodityElement = document.getElementById('commodity');
+    const refreshPriceBtn = document.getElementById('refresh-price');
+    const chatMessages = document.querySelector('.messages');
+    const chatInput = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+    const cropSelect = document.getElementById('cropSelect');
+    const cropImage = document.getElementById('cropImage');
+    const cropImages = { wheat: 'images/wheat.jpg', rice: 'images/rice.jpg', maize: 'images/maize.jpg', tomato: 'images/tomato.jpg', potato: 'images/potato.jpg' };
+    
+    const accountIcon = document.getElementById('accountIcon');
+    const accountDropdown = document.getElementById('accountDropdown');
+    const logoutBtn = document.getElementById('logoutBtn');
+    
+    accountIcon.onclick = () => accountDropdown.classList.toggle('show');
+    window.onclick = (event) => {
+        if (!event.target.matches('.account-icon, .account-icon *')) {
+            accountDropdown.classList.remove('show');
+        }
+    };
+    logoutBtn.onclick = (e) => {
+        e.preventDefault();
+        localStorage.removeItem('authToken');
+        alert("You have been logged out.");
+        window.location.href = 'login.html';
+    };
+
+    // --- FINAL, ROBUST CHAT FUNCTIONS ---
+    const appendMessage = (text, sender) => {
+        if (!text || text.trim() === '') {
+            return; // FINAL FIX: Never append an empty message
+        }
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `msg ${sender}`;
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const cleanedText = text.replace(/\[\/?(B_)?INST\]/g, '').replace(/\[\/s\]/g, '').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').trim();
+        msgDiv.innerHTML = `${cleanedText}<div class="meta">${time}</div>`;
+        chatMessages.appendChild(msgDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    };
+
+    const handleSendMessage = async () => {
+        const messageText = chatInput.value.trim();
+        if (!messageText) return;
+        appendMessage(messageText, 'user');
+        chatInput.value = '';
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/chat`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('authToken')}` },
+                body: JSON.stringify({ message: messageText })
+            });
+            const data = await response.json();
+            if (response.ok && data.reply) {
+                appendMessage(data.reply, 'bot');
+            } else {
+                throw new Error(data.error || 'AI returned an invalid response.');
+            }
+        } catch (error) {
+            appendMessage(`Sorry, an error occurred: ${error.message}`, 'bot');
+        }
+    };
+    sendBtn.addEventListener('click', handleSendMessage);
+    chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleSendMessage(); });
+
+    // --- FEATURE CLICK HANDLERS ---
+    document.getElementById('voice-feature').addEventListener('click', () => document.getElementById('mic').click());
+    document.getElementById('crop-advice-feature').addEventListener('click', () => {
+        chatInput.value = 'Give me advice for my wheat crop';
+        handleSendMessage();
+    });
+    document.getElementById('expert-validation-feature').addEventListener('click', () => {
+        window.location.href = `mailto:expert@kishanjyoti.com`;
+    });
+
+    // --- SPEECH RECOGNITION ---
+    const micBtn = document.getElementById('mic');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+        const recognition = new SpeechRecognition();
+        recognition.lang = langSelect.value + '-IN';
+        recognition.onresult = (event) => {
+            chatInput.value = event.results[0][0].transcript;
+            handleSendMessage();
+        };
+        micBtn.addEventListener('click', () => {
+            try { recognition.start(); } catch(e) { console.error("Mic Error:", e); }
+        });
+        langSelect.addEventListener('change', () => { recognition.lang = langSelect.value + '-IN'; });
+    } else {
+        micBtn.style.display = 'none';
+    }
+
+    // --- WEATHER AND MARKET ---
+    const fetchWeather = async (lat, lon) => {
+        if (!lat || !lon) return;
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/weather?lat=${lat}&lon=${lon}`);
+            const data = await response.json();
+            locElement.textContent = data.location;
+            tempElement.textContent = `${Math.round(data.temp)} °C`;
+            weatherDescElement.textContent = data.weather_desc.charAt(0).toUpperCase() + data.weather_desc.slice(1);
+        } catch (error) { locElement.textContent = "Error"; }
+    };
+    useGeoBtn.addEventListener('click', () => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                position => fetchWeather(position.coords.latitude, position.coords.longitude),
+                () => { locElement.textContent = 'Permission denied'; }
+            );
+        }
+    });
+
+    const fetchMarketPrice = async (commodity) => {
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/market-price?commodity=${commodity}`);
+            const data = await response.json();
+            priceElement.textContent = data.price;
+            mandiElement.textContent = data.mandi;
+        } catch (error) { priceElement.textContent = "Error"; }
+    };
+    refreshPriceBtn.addEventListener('click', () => fetchMarketPrice(commodityElement.textContent));
+    cropSelect.addEventListener('change', () => {
+        const selectedValue = cropSelect.value;
+        const capitalizedCrop = selectedValue.charAt(0).toUpperCase() + selectedValue.slice(1);
+        commodityElement.textContent = capitalizedCrop;
+        if (cropImages[selectedValue]) cropImage.src = cropImages[selectedValue];
+        fetchMarketPrice(capitalizedCrop);
+    });
+
+    // --- INITIALIZE APP ---
+    applyLanguage('en');
+    fetchMarketPrice('Wheat');
+    locElement.textContent = "Click 'Use my location'";
+    appendMessage("Welcome to Kishan Jyoti! How can I assist you with your farming questions today?", 'bot');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kishan Jyoti - Login</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--muted:#94a3b8;--accent:#10b981}
+    body{margin:0;font-family:Arial;color:#fff;background:#0f1724}
+    .hidden{display:none}
+    .box{max-width:340px;margin:60px auto;padding:20px;background:var(--card);
+         border-radius:14px;box-shadow:0 6px 18px rgba(2,6,23,0.6);text-align:center}
+    .box input,.box select{width:100%;padding:10px;margin:8px 0;border-radius:8px;
+         border:1px solid #444;background:transparent;color:#fff}
+    .btn{padding:10px 12px;border-radius:8px;border:0;background:var(--accent);
+        color:#04201b;font-weight:700;cursor:pointer;width:100%}
+    .small{font-size:13px;color:var(--muted)}
+    a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Language Selection Page -->
+  <div id="langPage" class="box">
+    <h2 id="langTitle">Select Language</h2>
+    <select id="langSelect">
+      <option value="en">English</option>
+      <option value="hi">हिंदी</option>
+      <option value="bn">বাংলা</option>
+    </select>
+    <button id="langBtn" class="btn">Continue</button>
+  </div>
+
+  <!-- Registration Page -->
+  <div id="registerPage" class="box hidden">
+    <h2 id="regTitle">Register</h2>
+    <!-- CHANGED: Added Email and Password fields for registration -->
+    <input id="regEmail" type="email" placeholder="Enter Email" />
+    <input id="regMobile" type="tel" placeholder="Enter Mobile Number" />
+    <input id="regPassword" type="password" placeholder="Create a Password" />
+    <button id="registerBtn" class="btn">Register</button>
+    <p class="small" style="margin-top:15px;">Already have an account? <a href="#" id="showLogin">Login here</a></p>
+  </div>
+  
+  <!-- OTP Page -->
+  <div id="otpPage" class="box hidden">
+      <h2 id="otpTitle">Verify Mobile Number</h2>
+      <p class="small">An OTP has been sent to your mobile.</p>
+      <input id="otpInput" type="text" placeholder="Enter OTP" />
+      <button id="verifyOtpBtn" class="btn">Verify & Complete Registration</button>
+  </div>
+
+  <!-- Login Page -->
+  <div id="loginPage" class="box hidden">
+    <h2 id="loginTitle">Farmer Login</h2>
+    <input id="loginEmail" type="email" placeholder="Enter Email" />
+    <input id="loginPass" type="password" placeholder="Password" />
+    <button id="loginBtn" class="btn">Login</button>
+    <p class="small" style="margin-top:15px;">Don't have an account? <a href="#" id="showRegister">Register here</a></p>
+  </div>
+
+<script>
+  const dict = {
+    en: { langTitle: "Select Language", regTitle: "Register", loginTitle: "Farmer Login", otpTitle: "Verify Mobile Number" },
+    hi: { langTitle: "भाषा चुनें", regTitle: "पंजीकरण करें", loginTitle: "किसान लॉगिन", otpTitle: "मोबाइल नंबर सत्यापित करें" },
+    bn: { langTitle: "ভাষা নির্বাচন করুন", regTitle: "নিবন্ধন করুন", loginTitle: "কৃষক লগইন", otpTitle: "মোবাইল নম্বর যাচাই করুন" }
+  };
+  
+  const API_URL = 'http://localhost:3001'; // Your backend server URL
+
+  // --- Page Navigation ---
+  document.getElementById("langBtn").onclick = () => {
+    document.getElementById("langPage").classList.add("hidden");
+    document.getElementById("registerPage").classList.remove("hidden");
+  };
+  
+  document.getElementById("showLogin").onclick = (e) => {
+      e.preventDefault();
+      document.getElementById("registerPage").classList.add("hidden");
+      document.getElementById("loginPage").classList.remove("hidden");
+  };
+
+  document.getElementById("showRegister").onclick = (e) => {
+      e.preventDefault();
+      document.getElementById("loginPage").classList.add("hidden");
+      document.getElementById("registerPage").classList.remove("hidden");
+  };
+
+  // --- Registration Logic ---
+  document.getElementById("registerBtn").onclick = async () => {
+    const email = document.getElementById("regEmail").value.trim();
+    const mobile = document.getElementById("regMobile").value.trim();
+    const password = document.getElementById("regPassword").value.trim();
+
+    if (!email || !mobile || !password) return alert("All fields are required!");
+
+    try {
+      const response = await fetch(`${API_URL}/api/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, mobile, password })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message);
+
+      // CHANGED: Store temporary user ID and move to OTP page
+      localStorage.setItem("tempUserId", data.userId);
+      alert("Registration initiated! Please verify your OTP.");
+      document.getElementById("registerPage").classList.add("hidden");
+      document.getElementById("otpPage").classList.remove("hidden");
+      
+    } catch (error) {
+      alert(`Registration failed: ${error.message}`);
+    }
+  };
+
+  // --- OTP Verification Logic ---
+  document.getElementById("verifyOtpBtn").onclick = async () => {
+    const otp = document.getElementById("otpInput").value.trim();
+    const userId = localStorage.getItem("tempUserId");
+
+    if (!otp) return alert("Please enter the OTP.");
+
+    try {
+        const response = await fetch(`${API_URL}/api/verify`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId, otp })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message);
+
+        alert("Verification Successful! Please log in.");
+        localStorage.removeItem("tempUserId"); // Clean up temp ID
+        document.getElementById("otpPage").classList.add("hidden");
+        document.getElementById("loginPage").classList.remove("hidden");
+        
+    } catch (error) {
+        alert(`OTP Verification failed: ${error.message}`);
+    }
+  };
+
+  // --- Login Logic ---
+  document.getElementById("loginBtn").onclick = async () => {
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPass").value.trim();
+    
+    if (!email || !password) return alert("Email and password are required.");
+
+    try {
+        const response = await fetch(`${API_URL}/api/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message);
+
+        // CHANGED: Store the token from the backend
+        localStorage.setItem("authToken", data.token);
+        alert("Login Successful! Redirecting...");
+        window.location.href = 'index.html'; // Redirect to main app
+        
+    } catch (error) {
+        alert(`Login failed: ${error.message}`);
+    }
+  };
+</script>
+</body>
+</html>
